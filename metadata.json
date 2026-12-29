@@ -1,0 +1,6 @@
+{
+  "name": "KhataFlow",
+  "description": "Tally-inspired cloud business accounting, GST billing, live inventory, non-posting quotations, and NIKI AI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

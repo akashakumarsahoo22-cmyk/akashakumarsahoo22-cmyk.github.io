@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account metadata isolated to the owner and app admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "companyCount": { "type": "number" },
+        "companyNames": { "type": "string", "maxLength": 1000 },
+        "registeredDate": { "type": "string", "maxLength": 40 },
+        "lastLogin": { "type": "string", "maxLength": 40 },
+        "daysUsed": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Blocked"] },
+        "otpVerified": { "type": "boolean" },
+        "otpVerifiedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "PhoneRegistry": {
+      "title": "PhoneRegistry",
+      "description": "Unique mobile number index preventing duplicate phone registrations.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "EmailRegistry": {
+      "title": "EmailRegistry",
+      "description": "Non-enumerable SHA-256 email existence index for account recovery checks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "A business entity managed in KhataFlow.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 400 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 254 },
+        "gstin": { "type": "string", "maxLength": 32 },
+        "gstEnabled": { "type": "boolean" },
+        "financialYear": { "type": "string", "maxLength": 32 },
+        "currencySymbol": { "type": "string", "maxLength": 8 },
+        "logoDataUrl": { "type": "string", "maxLength": 350000 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerEmail": { "type": "string", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "gstEnabled", "financialYear", "currencySymbol", "ownerUid", "ownerEmail", "createdAt", "updatedAt"]
+    },
+    "CompanyMember": {
+      "title": "CompanyMember",
+      "description": "Role assignment for a user inside a company.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "staff"] },
+        "inviteId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "addedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "addedByUid", "createdAt", "updatedAt"]
+    },
+    "UserCompanyLink": {
+      "title": "UserCompanyLink",
+      "description": "User-scoped index of companies the user can access.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["owner", "staff"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyId", "companyName", "role", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Invitation created by a company owner for a staff/operator or co-owner.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["owner", "staff"] },
+        "status": { "type": "string", "enum": ["pending", "accepted"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "acceptedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyId", "companyName", "email", "role", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Ledger": {
+      "title": "Ledger",
+      "description": "Accounting ledger (customer, supplier, cash, bank, expense, income).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "group": {
+          "type": "string",
+          "enum": [
+            "Sundry Debtors",
+            "Sundry Creditors",
+            "Cash-in-Hand",
+            "Bank Accounts",
+            "Direct Expenses",
+            "Indirect Expenses",
+            "Direct Incomes",
+            "Indirect Incomes",
+            "Sales Accounts",
+            "Purchase Accounts"
+          ]
+        },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 254 },
+        "address": { "type": "string", "maxLength": 400 },
+        "gstin": { "type": "string", "maxLength": 32 },
+        "openingBalance": { "type": "number" },
+        "openingType": { "type": "string", "enum": ["Dr", "Cr"] },
+        "currentBalance": { "type": "number" },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "group", "openingBalance", "openingType", "currentBalance", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "StockGroup": {
+      "title": "StockGroup",
+      "description": "Inventory group / category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "StockItem": {
+      "title": "StockItem",
+      "description": "Inventory item master with rates, unit, opening stock, live stock, and alert threshold.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "sku": { "type": "string", "maxLength": 64 },
+        "groupName": { "type": "string", "maxLength": 120 },
+        "unit": { "type": "string", "maxLength": 24 },
+        "hsnCode": { "type": "string", "maxLength": 32 },
+        "gstRate": { "type": "number" },
+        "purchaseRate": { "type": "number" },
+        "sellingRate": { "type": "number" },
+        "openingStock": { "type": "number" },
+        "currentStock": { "type": "number" },
+        "lowStockLimit": { "type": "number" },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "groupName", "unit", "gstRate", "purchaseRate", "sellingRate", "openingStock", "currentStock", "lowStockLimit", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Voucher": {
+      "title": "Voucher",
+      "description": "Accounting and inventory transaction (Sales, Purchase, Receipt, Payment).",
+      "type": "object",
+      "properties": {
+        "voucherType": { "type": "string", "enum": ["Sales", "Purchase", "Receipt", "Payment"] },
+        "voucherNo": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "timestampIso": { "type": "string", "maxLength": 40 },
+        "partyLedgerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partyName": { "type": "string", "maxLength": 160 },
+        "partyPhone": { "type": "string", "maxLength": 32 },
+        "paymentLedgerId": { "type": "string", "maxLength": 128 },
+        "paymentLedgerName": { "type": "string", "maxLength": 160 },
+        "paymentMode": { "type": "string", "enum": ["Cash", "UPI", "Bank Transfer", "Credit", "Cheque"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "gstTotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "profitAmount": { "type": "number" },
+        "narration": { "type": "string", "maxLength": 500 },
+        "sourceQuotationId": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByEmail": { "type": "string", "maxLength": 254 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["voucherType", "voucherNo", "date", "timestampIso", "partyLedgerId", "partyName", "paymentMode", "items", "subtotal", "gstTotal", "discount", "totalAmount", "profitAmount", "createdByUid", "createdByEmail", "createdByName", "createdAt", "updatedAt"]
+    },
+    "Quotation": {
+      "title": "Quotation",
+      "description": "Non-posting customer estimate/demo quote that never affects live stock until converted.",
+      "type": "object",
+      "properties": {
+        "quotationNo": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "validUntil": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "partyLedgerId": { "type": "string", "maxLength": 128 },
+        "partyName": { "type": "string", "maxLength": 160 },
+        "partyPhone": { "type": "string", "maxLength": 32 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "gstTotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Draft", "Sent", "Converted"] },
+        "convertedVoucherId": { "type": "string", "maxLength": 128 },
+        "convertedVoucherNo": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByEmail": { "type": "string", "maxLength": 254 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quotationNo", "date", "validUntil", "partyName", "items", "subtotal", "gstTotal", "discount", "totalAmount", "status", "createdByUid", "createdByEmail", "createdByName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profile documents."
+    },
+    "/phoneRegistry/{phoneId}": {
+      "schema": { "$ref": "#/entities/PhoneRegistry" },
+      "description": "Unique phone number reservation documents."
+    },
+    "/emailRegistry/{emailHash}": {
+      "schema": { "$ref": "#/entities/EmailRegistry" },
+      "description": "SHA-256 email existence index for password reset verification."
+    },
+    "/userMemberships/{userId}/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/UserCompanyLink" },
+      "description": "Index of companies accessible to a user."
+    },
+    "/staffInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Role invitations from company owners to staff/operators."
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/Company" },
+      "description": "Company master records."
+    },
+    "/companies/{companyId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/CompanyMember" },
+      "description": "Active members and roles within a company."
+    },
+    "/companies/{companyId}/ledgers/{ledgerId}": {
+      "schema": { "$ref": "#/entities/Ledger" },
+      "description": "Company accounting ledgers and parties."
+    },
+    "/companies/{companyId}/stockGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/StockGroup" },
+      "description": "Company stock categories/groups."
+    },
+    "/companies/{companyId}/stockItems/{itemId}": {
+      "schema": { "$ref": "#/entities/StockItem" },
+      "description": "Company inventory items."
+    },
+    "/companies/{companyId}/vouchers/{voucherId}": {
+      "schema": { "$ref": "#/entities/Voucher" },
+      "description": "Company Sales, Purchase, Receipt, and Payment vouchers."
+    },
+    "/companies/{companyId}/quotations/{quotationId}": {
+      "schema": { "$ref": "#/entities/Quotation" },
+      "description": "Company estimates and quotations (non-posting)."
+    }
+  }
+}
